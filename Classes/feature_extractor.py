@@ -11,9 +11,14 @@ class FeatureExtractor:
         #Read the image in grayscale
         images = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
 
+        if images is None:
+            print(f"[ERROR] Could not read image: {image_path}")
+            return None
+
         #Ensure the image is of desired size
         if images.shape != self.image_size:
-            raise ValueError(f"Image must be of size {self.image_size}")
+            print(f"[INFO] Image must be of size {self.image_size}")
+            images = cv2.resize(images, self.image_size)
         
         #Apply adaptive thresholding
         binary_image = cv2.adaptiveThreshold(
@@ -52,11 +57,16 @@ class FeatureExtractor:
         for i in range(1, num_subjects + 1):
             for pattern in image_pattern:
                 # Construct the file path
-                image_path = f"{directory}/subject{i}{pattern}"
+                # image_path = f"{directory}/subject{i}{pattern}"
+                image_path = f"{directory}/{i}{pattern}"
 
                 #Preprocess and extract features
                 try:
-                    features[counter] = self.preprocess(image_path).tolist()
+                    vector = self.preprocess(image_path)
+                    if vector is not None:
+                        features[counter] = vector.tolist()
+                    else:
+                        print(f"[WARN] Skipped: preprocess returned None for {image_path}")
                 except FileNotFoundError:
                     print(f"file not found:{image_path}")
                 except ValueError as e: 
