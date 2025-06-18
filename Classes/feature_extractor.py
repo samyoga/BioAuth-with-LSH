@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import os
+import json
 
 class FeatureExtractor:
     def __init__(self, image_size=(50,50), block_size=11, constant=2):
@@ -53,6 +54,7 @@ class FeatureExtractor:
             dict: A dictionary with key is the image index and the value is the binary image feature.
         """
         features = {}
+        id_map = {}
         valid_ext = {".jpg", ".jpeg", ".png", ".pgm"}
         files = sorted(os.listdir(directory))
         counter = 1
@@ -67,6 +69,7 @@ class FeatureExtractor:
 
             if vector is not None:
                 features[counter] = vector.tolist()
+                id_map[file] = counter
                 counter += 1
             else:
                 print(f"[WARN] Skipped: preprocess returned None for {file}")
@@ -74,6 +77,11 @@ class FeatureExtractor:
             
 
         print(f"[INFO] Extracted features from {len(features)} images.")
+        map_path = os.path.join("Files", "id_map.json")
+        os.makedirs("Files", exist_ok=True)  # create folder if missing
+        with open(map_path, "w") as f:
+            json.dump(id_map, f, indent=2)
+
 
         # for i in range(1, num_subjects + 1):
         #     for pattern in image_pattern:
