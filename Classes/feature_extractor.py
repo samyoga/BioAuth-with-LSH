@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+import os
 
 class FeatureExtractor:
     def __init__(self, image_size=(50,50), block_size=11, constant=2):
@@ -38,7 +39,7 @@ class FeatureExtractor:
 
         return input_vector
     
-    def extract_features(self, directory, num_subjects, image_pattern):
+    def extract_features(self, directory):
         """
         Extracts binary features from images of subjects, either for gallery or probe data.
 
@@ -52,27 +53,47 @@ class FeatureExtractor:
             dict: A dictionary with key is the image index and the value is the binary image feature.
         """
         features = {}
+        valid_ext = {".jpg", ".jpeg", ".png", ".pgm"}
+        files = sorted(os.listdir(directory))
         counter = 1
 
-        for i in range(1, num_subjects + 1):
-            for pattern in image_pattern:
-                # Construct the file path
-                # image_path = f"{directory}/subject{i}{pattern}"
-                image_path = f"{directory}/{i}{pattern}"
+        for file in files:
+            ext = os.path.splitext(file)[-1].lower()
+            if ext not in valid_ext:
+                continue
 
-                #Preprocess and extract features
-                try:
-                    vector = self.preprocess(image_path)
-                    if vector is not None:
-                        features[counter] = vector.tolist()
-                    else:
-                        print(f"[WARN] Skipped: preprocess returned None for {image_path}")
-                except FileNotFoundError:
-                    print(f"file not found:{image_path}")
-                except ValueError as e: 
-                    print(f"Error processing {image_path} as {e}")
+            image_path = os.path.join(directory, file)
+            vector = self.preprocess(image_path)
 
-                counter +=1
+            if vector is not None:
+                features[counter] = vector.tolist()
+                counter += 1
+            else:
+                print(f"[WARN] Skipped: preprocess returned None for {file}")
+
+            
+
+        print(f"[INFO] Extracted features from {len(features)} images.")
+
+        # for i in range(1, num_subjects + 1):
+        #     for pattern in image_pattern:
+        #         # Construct the file path
+        #         # image_path = f"{directory}/subject{i}{pattern}"
+        #         image_path = f"{directory}/{i}{pattern}"
+
+        #         #Preprocess and extract features
+        #         try:
+        #             vector = self.preprocess(image_path)
+        #             if vector is not None:
+        #                 features[counter] = vector.tolist()
+        #             else:
+        #                 print(f"[WARN] Skipped: preprocess returned None for {image_path}")
+        #         except FileNotFoundError:
+        #             print(f"file not found:{image_path}")
+        #         except ValueError as e: 
+        #             print(f"Error processing {image_path} as {e}")
+
+        #         counter +=1
         
         return features
 
