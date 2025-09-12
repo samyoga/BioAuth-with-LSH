@@ -35,9 +35,9 @@ def save_plot(plot_file, plot_func, *args):
 
 def main():
     #Initialize paths
-    zip_path_gallery = "Dataset/Male.zip"
+    zip_path_gallery = "Dataset/Female.zip"
     # zip_path_probe = "Dataset/ProbeSet.zip"
-    extract_path_gallery = "Dataset/Male"
+    extract_path_gallery = "Dataset/Female"
     # extract_path_probe = "Dataset/ProbeSet"
 
     #Extract gallery data
@@ -51,7 +51,7 @@ def main():
     #Feature Extraction if not already done
     # Create an instance of FeatureExtractor
     feature_extractor = FeatureExtractor()
-    feature_dict_gallery_file = "Files/male.json"
+    feature_dict_gallery_file = "Files/female.json"
     features_dict_gallery = load_or_generate(feature_dict_gallery_file, feature_extractor.extract_features, extract_path_gallery)
 
     # feature_dict_probe_file = "Files/probe.json"
@@ -64,7 +64,7 @@ def main():
     random_vectors = load_or_generate(random_vectors_file, random_vector_generator.generate)
 
     #Generate hashed gallery and probe data if not already done
-    hashed_gallery_file = "Files/hashed_male.json"
+    hashed_gallery_file = "Files/hashed_female.json"
     hashed_gallery = load_or_generate(hashed_gallery_file, Hasher.generate_hash, features_dict_gallery, random_vectors)
 
     # hashed_probe_file = "Files/hashed_probe,json"

@@ -77,7 +77,7 @@ class FeatureExtractor:
             
 
         print(f"[INFO] Extracted features from {len(features)} images.")
-        map_path = os.path.join("Files", "id_map.json")
+        map_path = os.path.join("Files", "id_map_female.json")
         os.makedirs("Files", exist_ok=True)  # create folder if missing
         with open(map_path, "w") as f:
             json.dump(id_map, f, indent=2)
