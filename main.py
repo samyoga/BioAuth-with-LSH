@@ -35,9 +35,9 @@ def save_plot(plot_file, plot_func, *args):
 
 def main():
     #Initialize paths
-    zip_path_gallery = "Dataset/Male.zip"
+    zip_path_gallery = "Dataset/Curated_MTF.zip"
     # zip_path_probe = "Dataset/ProbeSet.zip"
-    extract_path_gallery = "Dataset/Male"
+    extract_path_gallery = "Dataset/Curated_MTF/Curated_MTF_dataset"
     # extract_path_probe = "Dataset/ProbeSet"
 
     #Extract gallery data
@@ -50,9 +50,21 @@ def main():
 
     #Feature Extraction if not already done
     # Create an instance of FeatureExtractor
+    # feature_extractor = FeatureExtractor()
+    # feature_dict_gallery_file = "Files/male.json"
+    # features_dict_gallery = load_or_generate(feature_dict_gallery_file, feature_extractor.extract_features, extract_path_gallery)
+
+    # Feature extraction for new nested layout
+    # Create per-folder-named JSONs in Files/.
     feature_extractor = FeatureExtractor()
-    feature_dict_gallery_file = "Files/male.json"
-    features_dict_gallery = load_or_generate(feature_dict_gallery_file, feature_extractor.extract_features, extract_path_gallery)
+    # Choose mode: "category" -> split_ethnicity_gender_age.json
+    #              "celebrity" -> split_ethnicity_gender_age_celebrity.json
+    feature_extractor.extract_and_save_grouped(
+        root=extract_path_gallery,
+        outdir="Files",
+        mode="celebrity",   # switch to "celebrity" if you want per-celebrity JSONs or "category"
+        max_per_celeb=None
+    )
 
     # feature_dict_probe_file = "Files/probe.json"
     # features_dict_probe = load_or_generate(feature_dict_probe_file, feature_extractor.extract_features, extract_path_probe, 100, ['_img2.pgm', '_img3.pgm'])
@@ -64,8 +76,32 @@ def main():
     random_vectors = load_or_generate(random_vectors_file, random_vector_generator.generate)
 
     #Generate hashed gallery and probe data if not already done
-    hashed_gallery_file = "Files/hashed_male.json"
-    hashed_gallery = load_or_generate(hashed_gallery_file, Hasher.generate_hash, features_dict_gallery, random_vectors)
+    # hashed_gallery_file = "Files/hashed_male.json"
+    # hashed_gallery = load_or_generate(hashed_gallery_file, Hasher.generate_hash, features_dict_gallery, random_vectors)
+
+    # Hash each generated feature JSON -> Files/hashed_<name>.json
+    for fname in sorted(os.listdir("Files")):
+        # Skip non-feature files
+        if not fname.endswith(".json"):
+            continue
+        if fname in {"random_vector.json"}:
+            continue
+        if fname.endswith("_id_map.json"):
+            continue
+        # Optional: only hash dataset-derived names that start with train_/val_/test_
+        if not (fname.startswith("train_") or fname.startswith("val_") or fname.startswith("test_")):
+            continue
+
+        feature_json_path = os.path.join("Files", fname)
+        with open(feature_json_path, "r") as f:
+            features_dict_gallery = json.load(f)
+
+        hashed_name = f"hashed_{fname}"
+        hashed_path = os.path.join("Files", hashed_name)
+
+        # Use the same loader util so we don't recompute if already present
+        load_or_generate(hashed_path, Hasher.generate_hash, features_dict_gallery, random_vectors)
+ 
 
     # hashed_probe_file = "Files/hashed_probe,json"
     # hashed_probe = load_or_generate(hashed_probe_file, Hasher.generate_hash, features_dict_probe, random_vectors)
