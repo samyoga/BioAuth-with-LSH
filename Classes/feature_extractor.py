@@ -139,7 +139,7 @@ class FeatureExtractor:
     def extract_and_save_grouped(
             self, 
             root: str = "Dataset/Curated_MTF/Curated_MTF_dataset", 
-            outdir: str = "Files", 
+            out_features_dir: str = "Files/features", 
             mode: str = "category",
             max_per_celeb: int | None = None,  # optional cap per celeb (handling extreme imbalance) 
     ):
@@ -147,8 +147,8 @@ class FeatureExtractor:
         Expected relative path after 'root': split/ethnicity/gender/age/celebrity/filename
         """
         root_p = Path(root)
-        out_p = Path(outdir)
-        out_p.mkdir(parents= True, exist_ok=True)
+        feat_dir = Path(out_features_dir)               
+        feat_dir.mkdir(parents=True, exist_ok=True)
 
         # 1) Collect groups -> list of image paths
         groups = {}
@@ -187,7 +187,8 @@ class FeatureExtractor:
             print(f"[WARN] No images found under {root}")
             return
 
-        # 2) For each group, extract features and save <name>.json and <name>_id_map.json
+        # 2) For each group, extract features and save Files/features/<name>.json
+        saved = []
         for json_name, image_paths in groups.items():
             # optionally cap per-celeb count if "celebrity" mode and user wants balancing
             if mode == "celebrity" and max_per_celeb is not None and len(image_paths) > max_per_celeb:
@@ -211,14 +212,17 @@ class FeatureExtractor:
                 print(f"[INFO] No valid images in group {json_name}, skipping save.")
                 continue
 
-            out_json = out_p / json_name
+            out_json = feat_dir / json_name
             with open(out_json, "w") as f:
                 json.dump(features, f)
 
-            map_json = out_p / (Path(json_name).stem + "_id_map.json")
-            with open(map_json, "w") as f:
-                json.dump(id_map, f, indent=2)
+            # map_json = feat_dir / (Path(json_name).stem + "_id_map.json")
+            # with open(map_json, "w") as f:
+            #     json.dump(id_map, f, indent=2)
 
             print(f"[INFO] Saved {out_json} with {len(features)} samples")
-            print(f"[INFO] Saved {map_json} (id to filename mapping)")
+            # print(f"[INFO] Saved {map_json} (id to filename mapping)")
+            saved.append(Path(json_name).name)
+
+        return saved
 

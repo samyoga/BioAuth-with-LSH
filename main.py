@@ -55,13 +55,13 @@ def main():
     # features_dict_gallery = load_or_generate(feature_dict_gallery_file, feature_extractor.extract_features, extract_path_gallery)
 
     # Feature extraction for new nested layout
-    # Create per-folder-named JSONs in Files/.
+    # Create per-folder-named JSONs in Files/features.
     feature_extractor = FeatureExtractor()
     # Choose mode: "category" -> split_ethnicity_gender_age.json
     #              "celebrity" -> split_ethnicity_gender_age_celebrity.json
-    feature_extractor.extract_and_save_grouped(
+    saved_feature_files = feature_extractor.extract_and_save_grouped(
         root=extract_path_gallery,
-        outdir="Files",
+        out_features_dir="Files/features",
         mode="celebrity",   # switch to "celebrity" if you want per-celebrity JSONs or "category"
         max_per_celeb=None
     )
@@ -79,25 +79,24 @@ def main():
     # hashed_gallery_file = "Files/hashed_male.json"
     # hashed_gallery = load_or_generate(hashed_gallery_file, Hasher.generate_hash, features_dict_gallery, random_vectors)
 
-    # Hash each generated feature JSON -> Files/hashed_<name>.json
-    for fname in sorted(os.listdir("Files")):
-        # Skip non-feature files
-        if not fname.endswith(".json"):
-            continue
-        if fname in {"random_vector.json"}:
-            continue
-        if fname.endswith("_id_map.json"):
-            continue
-        # Optional: only hash dataset-derived names that start with train_/val_/test_
-        if not (fname.startswith("train_") or fname.startswith("val_") or fname.startswith("test_")):
-            continue
 
-        feature_json_path = os.path.join("Files", fname)
+    # Hash each generated feature JSON -> Files/hashed/hashed_<name>.json
+    features_dir = os.path.join("Files", "features")    
+    hashed_dir   = os.path.join("Files", "hashed")      
+    os.makedirs(hashed_dir, exist_ok=True)              
+
+    # If we just saved features, use that; otherwise scan the features folder.
+    to_hash = saved_feature_files if saved_feature_files else [
+        f for f in os.listdir(features_dir) if f.endswith(".json")
+    ]
+
+    for fname in sorted(to_hash):
+        feature_json_path = os.path.join(features_dir, fname)
         with open(feature_json_path, "r") as f:
             features_dict_gallery = json.load(f)
 
         hashed_name = f"hashed_{fname}"
-        hashed_path = os.path.join("Files", hashed_name)
+        hashed_path = os.path.join(hashed_dir, hashed_name)
 
         # Use the same loader util so we don't recompute if already present
         load_or_generate(hashed_path, Hasher.generate_hash, features_dict_gallery, random_vectors)
